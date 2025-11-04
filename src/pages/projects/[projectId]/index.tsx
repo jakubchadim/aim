@@ -119,7 +119,7 @@ export default function ProjectFeedPage() {
                             <nav className="flex flex-wrap items-center gap-2">
                                 <button
                                     onClick={() => handleCategoryClick('all')}
-                                    className={`inline-flex items-center gap-2 px-3 py-1.5 rounded-full border text-sm transition-colors ${selectedAreaId === 'all' ? 'bg-blue-100 border-blue-500 text-blue-600' : 'bg-white hover:border-gray-400'}`}
+                                    className={`inline-flex items-center gap-2 px-3 py-1.5 rounded-full border text-sm transition-colors ${selectedAreaId === 'all' ? 'bg-blue-100 border-blue-500 text-blue-600' : 'bg-white border-gray-300 hover:border-gray-400'}`}
                                 >
                                     <span>All</span>
                                     <span className="bg-gray-200 text-gray-800 inline-flex items-center justify-center min-w-[22px] h-[22px] px-1.5 rounded-full text-xs font-semibold">{totalUnread}</span>
@@ -128,7 +128,7 @@ export default function ProjectFeedPage() {
                                     <button
                                         key={area.id}
                                         onClick={() => handleCategoryClick(area.id)}
-                                        className={`inline-flex items-center gap-2 px-3 py-1.5 rounded-full border text-sm transition-colors ${selectedAreaId === area.id ? 'bg-blue-100 border-blue-500 text-blue-600' : 'bg-white hover:border-gray-400'}`}
+                                        className={`inline-flex items-center gap-2 px-3 py-1.5 rounded-full border text-sm transition-colors ${selectedAreaId === area.id ? 'bg-blue-100 border-blue-500 text-blue-600' : 'bg-white border-gray-300 hover:border-gray-400'}`}
                                     >
                                         <span>{area.short_name}</span>
                                         <span className="bg-gray-200 text-gray-800 inline-flex items-center justify-center min-w-[22px] h-[22px] px-1.5 rounded-full text-xs font-semibold">{getStat(area.id)}</span>
@@ -161,14 +161,14 @@ export default function ProjectFeedPage() {
 
                     {!isLoadingDetail && selectedItem && (
                         <article className="max-w-4xl mx-auto px-8 py-8">
-                            <button
-                                onClick={handleCloseDetail}
-                                className="flex items-center gap-2 text-gray-500 hover:text-gray-900 transition-colors mb-4">
-                                <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M10 19l-7-7m0 0l7-7m-7 7h18"></path></svg>
-                                <span className="font-medium">Back to Feed</span>
-                            </button>
+                            {/*<button*/}
+                            {/*    onClick={handleCloseDetail}*/}
+                            {/*    className="flex items-center gap-2 text-gray-500 hover:text-gray-900 transition-colors mb-4">*/}
+                            {/*    <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M10 19l-7-7m0 0l7-7m-7 7h18"></path></svg>*/}
+                            {/*    <span className="font-medium">Back to Feed</span>*/}
+                            {/*</button>*/}
                             <header className="mb-8">
-                                <h1 className="text-4xl font-bold text-gray-900 leading-tight mb-6">{selectedItem.title}</h1>
+                                <h1 className="text-2xl font-bold text-gray-900 leading-tight mb-6">{selectedItem.title}</h1>
                                 <p className="text-lg text-gray-600">{selectedItem.summary}</p>
                             </header>
                             <img alt={selectedItem.title} className="w-full h-96 object-cover rounded-xl mb-8" src={selectedItem.imageUrl} />
@@ -179,7 +179,7 @@ export default function ProjectFeedPage() {
                     )}
 
                     {!isLoadingDetail && !selectedItem && (
-                        <div className="flex items-center justify-center h-full border-2 border-dashed rounded-lg m-8">
+                        <div className="flex items-center justify-center h-[calc(100%-4rem)] border-2 border-dashed border-gray-200 rounded-lg m-8">
                             <p className="text-gray-500">Select an item from the feed to view its details</p>
                         </div>
                     )}
