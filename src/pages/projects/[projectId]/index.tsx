@@ -3,6 +3,7 @@ import { useRouter } from 'next/router';
 import { Layout } from '@/components/Layout';
 import { FeedItemCard } from '@/components/FeedItemCard';
 import type { Area, AreaStat, FeedItem, PaginatedFeedResponse } from '@/types';
+import {FeedItemDetail} from "@/components/FeedItemDetail";
 
 export default function ProjectFeedPage() {
     const router = useRouter();
@@ -24,6 +25,41 @@ export default function ProjectFeedPage() {
     const [selectedItem, setSelectedItem] = useState<FeedItem | null>(null);
     const [isLoadingDetail, setIsLoadingDetail] = useState(false);
 
+    const updateReadStatus = useCallback((feedId: string, newReadStatus: boolean) => {
+        // Use functional updates to avoid dependency loops
+        setFeedItems(currentItems => {
+            const item = currentItems.find(i => i.id === feedId);
+            // Only update if the status is actually changing
+            if (!item || item.read === newReadStatus) return currentItems;
+            return currentItems.map(i => (i.id === feedId ? { ...i, read: newReadStatus } : i));
+        });
+
+        setSelectedItem(currentItem => {
+            if (currentItem?.id === feedId && currentItem.read !== newReadStatus) {
+                return { ...currentItem, read: newReadStatus };
+            }
+            return currentItem;
+        });
+
+        // ✅ UPDATED: The fetch call now sends a JSON body
+        fetch(`/api/feed/${feedId}/status`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ read: newReadStatus }), // Send the new status
+        })
+            .then(res => {
+                if (!res.ok) throw new Error('Failed to update status');
+                // Re-fetch stats to get accurate badge counts
+                // fetchStats();
+            })
+            .catch(() => {
+                // Revert on failure
+                setFeedItems(currentItems =>
+                    currentItems.map(i => (i.id === feedId ? { ...i, read: !newReadStatus } : i))
+                );
+            });
+    }, []);
+
     // Effect to fetch the selected item's details when feedId in URL changes
     useEffect(() => {
         if (selectedFeedId) {
@@ -36,6 +72,9 @@ export default function ProjectFeedPage() {
                 }).finally(() => {
                 setIsLoadingDetail(false);
             });
+
+            // Todo: Should be mark read after content is loaded?
+            updateReadStatus(selectedFeedId, true);
         } else {
             setSelectedItem(null); // Clear item if feedId is removed from URL
         }
@@ -92,16 +131,6 @@ export default function ProjectFeedPage() {
         );
     };
 
-    // Handler to close the detail view by removing feedId from URL
-    const handleCloseDetail = () => {
-        const { feedId, ...restQuery } = router.query;
-        router.push(
-            { pathname: router.pathname, query: restQuery },
-            undefined,
-            { shallow: true }
-        );
-    };
-
     const handleCategoryClick = (areaId: string) => {
         router.push({ pathname: `/projects/${projectId}`, query: { area: areaId } }, undefined, { shallow: true });
     };
@@ -144,6 +173,7 @@ export default function ProjectFeedPage() {
                                         ref={isLastItem ? lastItemRef : null}
                                         key={item.id}
                                         item={item}
+                                        area={areas.find((a) => a.id === item.area_id)?.short_name}
                                         isSelected={item.id === selectedFeedId}
                                         onClick={() => handleItemSelect(item.id)}
                                     />
@@ -160,22 +190,7 @@ export default function ProjectFeedPage() {
                     {isLoadingDetail && <div className="p-8 text-center">Loading Details...</div>}
 
                     {!isLoadingDetail && selectedItem && (
-                        <article className="max-w-4xl mx-auto px-8 py-8">
-                            {/*<button*/}
-                            {/*    onClick={handleCloseDetail}*/}
-                            {/*    className="flex items-center gap-2 text-gray-500 hover:text-gray-900 transition-colors mb-4">*/}
-                            {/*    <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M10 19l-7-7m0 0l7-7m-7 7h18"></path></svg>*/}
-                            {/*    <span className="font-medium">Back to Feed</span>*/}
-                            {/*</button>*/}
-                            <header className="mb-8">
-                                <h1 className="text-2xl font-bold text-gray-900 leading-tight mb-6">{selectedItem.title}</h1>
-                                <p className="text-lg text-gray-600">{selectedItem.summary}</p>
-                            </header>
-                            <img alt={selectedItem.title} className="w-full h-96 object-cover rounded-xl mb-8" src={selectedItem.imageUrl} />
-                            <div className="prose prose-lg max-w-none">
-                                <p>{selectedItem.content}</p>
-                            </div>
-                        </article>
+                        <FeedItemDetail {...selectedItem} o />
                     )}
 
                     {!isLoadingDetail && !selectedItem && (

@@ -3,6 +3,7 @@ import type { FeedItem } from '@/types';
 
 type FeedItemCardProps = {
     item: FeedItem;
+    area?: string
     isSelected?: boolean;
     className?: string;
     onClick: () => void; // Add onClick prop
@@ -11,7 +12,7 @@ type FeedItemCardProps = {
 // Use forwardRef to pass the ref needed for the intersection observer
 export const FeedItemCard = forwardRef<HTMLDivElement, FeedItemCardProps>(
     function FeedItemCard(props, ref) {
-        const { item, isSelected, className, onClick } = props;
+        const { item, area, isSelected, className, onClick } = props;
 
         // The entire card is now a clickable div
         return (
@@ -36,7 +37,7 @@ export const FeedItemCard = forwardRef<HTMLDivElement, FeedItemCardProps>(
                             <p className="text-sm line-clamp-2 text-gray-500">{item.summary}</p>
                             <div className="mt-2 flex items-center gap-3 text-xs text-gray-500">
                     <span className="inline-flex items-center px-2 py-0.5 rounded-full text-xs font-medium bg-gray-100 text-gray-800 border border-gray-200">
-                        {item.area_id}
+                        {area ?? item.area_id}
                     </span>
                             </div>
                         </div>
