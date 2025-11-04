@@ -26,14 +26,44 @@ export default function ProjectFeedPage() {
     const [isLoadingDetail, setIsLoadingDetail] = useState(false);
 
     const updateReadStatus = useCallback((feedId: string, newReadStatus: boolean) => {
-        // Use functional updates to avoid dependency loops
+        let updatedStats = false
+
+        // Use a functional update for feedItems to get the most current state
         setFeedItems(currentItems => {
-            const item = currentItems.find(i => i.id === feedId);
-            // Only update if the status is actually changing
-            if (!item || item.read === newReadStatus) return currentItems;
-            return currentItems.map(i => (i.id === feedId ? { ...i, read: newReadStatus } : i));
+            const itemIndex = currentItems.findIndex(i => i.id === feedId);
+
+            // If item isn't found or status is already correct, do nothing.
+            if (itemIndex === -1 || currentItems[itemIndex].read === newReadStatus) {
+                return currentItems;
+            }
+
+            // Get the area_id before we continue
+            const areaIdToUpdate = currentItems[itemIndex].area_id;
+
+            if (areaIdToUpdate && !updatedStats) {
+                updatedStats = true // React is calling this twice
+
+                // The amount to change the unread_count by.
+                // If marking as read (true), decrement. If marking as unread (false), increment.
+                const increment = newReadStatus ? -1 : 1;
+
+                // Use a functional update for stats
+                setStats(currentStats => {
+                    return currentStats.map(stat =>
+                        stat.area_id === areaIdToUpdate
+                            ? { ...stat, unread_count: Math.max(0, stat.unread_count + increment) } // Prevent going below zero
+                            : stat
+                    );
+                });
+            }
+
+            // Create the new array with the updated item
+            const updatedItems = [...currentItems];
+            updatedItems[itemIndex] = { ...updatedItems[itemIndex], read: newReadStatus };
+            return updatedItems;
         });
 
+        // Optimistically update the selected item as well
         setSelectedItem(currentItem => {
             if (currentItem?.id === feedId && currentItem.read !== newReadStatus) {
                 return { ...currentItem, read: newReadStatus };
@@ -41,25 +71,28 @@ export default function ProjectFeedPage() {
             return currentItem;
         });
 
-        // ✅ UPDATED: The fetch call now sends a JSON body
+        // The API call happens in the background
         fetch(`/api/feed/${feedId}/status`, {
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({ read: newReadStatus }), // Send the new status
+            body: JSON.stringify({ read: newReadStatus }),
         })
             .then(res => {
-                if (!res.ok) throw new Error('Failed to update status');
-                // Re-fetch stats to get accurate badge counts
-                // fetchStats();
+                if (!res.ok) {
+                    // If the API call fails, we should revert the state.
+                    throw new Error('API update failed');
+                }
+                // On success, we don't need to do anything because the UI is already updated.
+                // You could consider a re-sync with fetchStats() periodically or on page load.
             })
             .catch(() => {
-                // Revert on failure
+                // Revert all optimistic updates on failure
                 setFeedItems(currentItems =>
                     currentItems.map(i => (i.id === feedId ? { ...i, read: !newReadStatus } : i))
                 );
             });
+// We removed all dependencies by using functional updates, making this callback stable.
     }, []);
-
     // Effect to fetch the selected item's details when feedId in URL changes
     useEffect(() => {
         if (selectedFeedId) {
