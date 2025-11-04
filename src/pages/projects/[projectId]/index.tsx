@@ -4,6 +4,7 @@ import { Layout } from '@/components/Layout';
 import { FeedItemCard } from '@/components/FeedItemCard';
 import type { Area, AreaStat, FeedItem, PaginatedFeedResponse } from '@/types';
 import {FeedItemDetail} from "@/components/FeedItemDetail";
+import {MarkAllAsReadButton} from "@/components/MarkAllAsReadButton";
 
 export default function ProjectFeedPage() {
     const router = useRouter();
@@ -171,6 +172,14 @@ export default function ProjectFeedPage() {
     const getStat = (areaId: string) => stats.find(s => s.area_id === areaId)?.unread_count ?? 0;
     const totalUnread = stats.reduce((acc, curr) => acc + curr.unread_count, 0);
 
+    const currentUnreadCount = selectedAreaId === 'all'
+        ? totalUnread
+        : getStat(selectedAreaId);
+
+    const currentCategoryName = selectedAreaId === 'all'
+        ? 'All'
+        : areas.find(a => a.id === selectedAreaId)?.short_name ?? '';
+
     return (
         <Layout>
             <section className="h-full w-full flex">
@@ -197,6 +206,14 @@ export default function ProjectFeedPage() {
                                     </button>
                                 ))}
                             </nav>
+
+                            <MarkAllAsReadButton
+                                className="mt-3"
+                                unreadCount={currentUnreadCount}
+                                categoryName={currentCategoryName}
+                                onMarkAllRead={() => {}}
+                                onUndo={() => {}}
+                            />
                         </header>
                         <div className="space-y-3">
                             {feedItems.map((item, index) => {
