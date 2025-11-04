@@ -1,22 +1,21 @@
-// src/components/FeedItemCard.tsx
-import Link from 'next/link';
 import { forwardRef } from 'react';
 import type { FeedItem } from '@/types';
 
 type FeedItemCardProps = {
     item: FeedItem;
-    projectId: string;
     isSelected?: boolean;
     className?: string;
+    onClick: () => void; // Add onClick prop
 };
 
 // Use forwardRef to pass the ref needed for the intersection observer
-export const FeedItemCard = forwardRef<HTMLAnchorElement, FeedItemCardProps>(
+export const FeedItemCard = forwardRef<HTMLDivElement, FeedItemCardProps>(
     function FeedItemCard(props, ref) {
-        const { item, projectId, isSelected, className } = props;
+        const { item, isSelected, className, onClick } = props;
 
+        // The entire card is now a clickable div
         return (
-            <Link href={`/projects/${projectId}/feed/${item.id}`} ref={ref} className={`block ${className}`}>
+            <div ref={ref} onClick={onClick} className={`block ${className}`}>
                 <article
                     className={`relative rounded-xl border p-4 transition-all duration-300 cursor-pointer group ${
                         isSelected
@@ -44,7 +43,7 @@ export const FeedItemCard = forwardRef<HTMLAnchorElement, FeedItemCardProps>(
                     </div>
                     {!item.read && <span aria-label="New" className="absolute top-2 left-2 w-2.5 h-2.5 rounded-full bg-orange-500"></span>}
                 </article>
-            </Link>
+            </div>
         );
     }
 );
