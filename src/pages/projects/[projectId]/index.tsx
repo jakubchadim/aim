@@ -176,6 +176,18 @@ export default function ProjectFeedPage() {
                                         area={areas.find((a) => a.id === item.area_id)?.short_name}
                                         isSelected={item.id === selectedFeedId}
                                         onClick={() => handleItemSelect(item.id)}
+                                        onToggleRead={() => {
+                                            updateReadStatus(item.id, !item.read);
+                                        }}
+                                        onToggleFavorite={() => {
+                                            console.log(`Toggling favorite for ${item.id}`);
+                                        }}
+                                        onShare={() => {
+                                            console.log(`Sharing ${item.id}`);
+                                        }}
+                                        onDelete={() => {
+                                            console.log(`Deleting ${item.id}`);
+                                        }}
                                     />
                                 );
                             })}
